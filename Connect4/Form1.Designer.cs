@@ -1,4 +1,4 @@
-﻿namespace Connect4
+namespace Connect4
 {
     partial class Form1
     {
@@ -138,5 +138,6 @@
         private Column button5;
         private Column button6;
         private Column button7;
+        private List<Column> columns;
     }
 }

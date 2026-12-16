@@ -2,13 +2,13 @@ using System.Web;
 
 namespace Connect4
 {
-    public static class Global 
+    public static class NotGlobal
     {
         public static int playerPlaying = 1;
     }
     class Column : Button
     {
-        int[] tokens = new int[6]; 
+        public int[] tokens = new int[6]; 
         public Column() : base() 
         {
             this.Click += new System.EventHandler(this.Column_Click);
@@ -16,15 +16,15 @@ namespace Connect4
 
         void Column_Click(object sender, EventArgs e)
         {
-            switch (Global.playerPlaying)
+            switch (NotGlobal.playerPlaying)
             {
                 case 1:
                     tokens = Functions.addColumn(1, tokens);
-                    Global.playerPlaying = 2;
+                    NotGlobal.playerPlaying = 2;
                     break;
                 case 2:
                     tokens = Functions.addColumn(2, tokens);
-                    Global.playerPlaying = 1;
+                    NotGlobal.playerPlaying = 1;
                     break;
 
             }
@@ -55,7 +55,26 @@ namespace Connect4
         {
             foreach (Column col in board)
             {
+                for (int i = 0; i < 4; i++)
+                {
+                    if (col.tokens[i] != 0
+                        && col.tokens[i] == col.tokens[i+1] 
+                        && col.tokens[i] == col.tokens[i + 2]
+                        && col.tokens[i] == col.tokens[i + 3]
+                        ) { return true; }
+                }
+            }
 
+            for (int i = 0; i < 6; i++)
+            {
+                for (int j = 0; j < 4; i++)
+                {
+                    if (board[j].tokens[i] != 0
+                        && board[j].tokens[i] == board[j+1].tokens[i]
+                        && board[j].tokens[i] == board[j + 2].tokens[i]
+                        && board[j].tokens[i] == board[j + 3].tokens[i]
+                        ) { return true; }
+                }
             }
             return false;
         }

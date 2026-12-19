@@ -2,38 +2,45 @@ using System.Web;
 
 namespace Connect4
 {
-    public static class NotGlobal
-    {
-        public static int playerPlaying = 1;
-    }
-    class Column : Button
+    public class Column : Button
     {
         public int[] tokens = new int[6]; 
-        public Column() : base() 
+        
+    }
+
+    public class Board
+    {
+        public List<Column> columns;
+        public int playerPlaying;
+
+        public Board(List<Column> columns)
         {
-            this.Click += new System.EventHandler(this.Column_Click);
+            this.columns = columns;
+            playerPlaying = 1;
+
+            for (int i = 0; i < columns.Count; i++)
+            {
+                this.columns[i].Click += getClick(i);
+            }
         }
 
-        void Column_Click(object sender, EventArgs e)
+        public EventHandler getClick(int pos)
         {
-            switch (NotGlobal.playerPlaying)
+            return (sender, e) =>
             {
-                case 1:
-                    tokens = Functions.addColumn(1, tokens);
-                    NotGlobal.playerPlaying = 2;
-                    break;
-                case 2:
-                    tokens = Functions.addColumn(2, tokens);
-                    NotGlobal.playerPlaying = 1;
-                    break;
+                Functions.addColumn(playerPlaying, this.columns[pos].tokens);
+                bool hello = Functions.checkWin(this);
+                
+                this.playerPlaying = (this.playerPlaying == 1) ? 2 : 1;
 
-            }
-            string temporary = "";
-            foreach (int i in tokens)
-            {
-                temporary += i;
-            }
-            MessageBox.Show(temporary);
+                // tell u whats in the column u clicked
+                string temporary = "";
+                foreach (int i in this.columns[pos].tokens)
+                {
+                    temporary += i.ToString();
+                }
+                MessageBox.Show(temporary);
+            };
         }
     }
     static class Functions
@@ -51,8 +58,9 @@ namespace Connect4
             }
             return tokens;
         }
-        public static bool checkWin(List<Column> board)
+        public static bool checkWin(Board Board)
         {
+            List<Column> board = Board.columns;
             foreach (Column col in board)
             {
                 for (int i = 0; i < 4; i++)
@@ -61,19 +69,23 @@ namespace Connect4
                         && col.tokens[i] == col.tokens[i+1] 
                         && col.tokens[i] == col.tokens[i + 2]
                         && col.tokens[i] == col.tokens[i + 3]
-                        ) { return true; }
+                        ) {
+                        MessageBox.Show($"Player {Board.playerPlaying} has won, by a column win!");
+                        return true; }
                 }
             }
 
             for (int i = 0; i < 6; i++)
             {
-                for (int j = 0; j < 4; i++)
+                for (int j = 0; j < 4; j++)
                 {
                     if (board[j].tokens[i] != 0
                         && board[j].tokens[i] == board[j+1].tokens[i]
                         && board[j].tokens[i] == board[j + 2].tokens[i]
                         && board[j].tokens[i] == board[j + 3].tokens[i]
-                        ) { return true; }
+                        ) {
+                        MessageBox.Show($"Player {Board.playerPlaying} has won, by a row win!");
+                        return true; }
                 }
             }
             return false;
